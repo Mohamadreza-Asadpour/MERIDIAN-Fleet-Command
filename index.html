@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover"
+    />
+    <title>MERIDIAN — Fleet Command</title>
+    <link
+      rel="canonical"
+      href="https://mmd-ai.com/projects/meridian-fleet/index.html"
+    />
+    <meta
+      name="description"
+      content="Portfolio demo by Mohammadreza Asadpour: MERIDIAN Fleet Command, a real-time dashboard for tracking and managing a vehicle fleet."
+    />
+    <meta name="author" content="Mohammadreza Asadpour" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MERIDIAN — Fleet Command" />
+    <meta
+      property="og:description"
+      content="Portfolio demo by Mohammadreza Asadpour: MERIDIAN Fleet Command, a real-time dashboard for tracking and managing a vehicle fleet."
+    />
+    <meta
+      property="og:url"
+      content="https://mmd-ai.com/projects/meridian-fleet/index.html"
+    />
+    <meta
+      property="og:image"
+      content="https://mmd-ai.com/assets/images/truk.webp"
+    />
+    <meta property="og:site_name" content="Mohammadreza Asadpour" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a
+      class="mmd-home-badge"
+      href="../../index.html"
+      title="Back to Mohammadreza Asadpour's portfolio"
+      ><span aria-hidden="true">&larr;</span><span>Home</span></a
+    >
+    <h1 class="sr-only">
+      MERIDIAN Fleet Command — Portfolio Project by Mohammadreza Asadpour
+    </h1>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2L3 7V17L12 22L21 17V7L12 2Z"
+                stroke="white"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 2V22M3 7L12 12M21 7L12 12"
+                stroke="white"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="brand-word">
+            <div class="name">MERIDIAN</div>
+            <div class="tag">FLEET COMMAND</div>
+          </div>
+        </div>
+        <div class="mobtabs">
+          <div class="mobtab on" id="tabMap">Map</div>
+          <div class="mobtab" id="tabList">Fleet</div>
+        </div>
+        <div class="topsearch">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search vehicle, driver, or route…"
+          />
+        </div>
+        <div class="topbar-right">
+          <div class="live-pill">
+            <span class="live-dot"></span
+            ><span class="live-label">Live feed</span>
+          </div>
+          <div class="clock mono" id="clock">--:--:--</div>
+          <div class="op-avatar">OP</div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" id="sidebar">
+          <div class="stat-row">
+            <div class="stat-card" style="--c: var(--teal)">
+              <div class="num" id="statActive">0</div>
+              <div class="lbl">Active</div>
+            </div>
+            <div class="stat-card" style="--c: var(--amber)">
+              <div class="num" id="statDelayed">0</div>
+              <div class="lbl">Delayed</div>
+            </div>
+            <div class="stat-card" style="--c: var(--coral)">
+              <div class="num" id="statMaint">0</div>
+              <div class="lbl">Maintenance</div>
+            </div>
+          </div>
+          <div class="filter-row" id="filterRow">
+            <div class="chip on" data-f="all">All vehicles</div>
+            <div class="chip" data-f="active">Active</div>
+            <div class="chip" data-f="delayed">Delayed</div>
+            <div class="chip" data-f="maintenance">Maintenance</div>
+          </div>
+          <div class="list-head">
+            <span>FLEET</span><b id="listCount">0 units</b>
+          </div>
+          <div class="vlist" id="vlist"></div>
+        </aside>
+
+        <main class="mapwrap" id="mapwrap">
+          <div id="mapEl"></div>
+          <div class="conn-badge" id="connBadge">
+            <span class="spin"></span
+            ><span id="connText">Snapping routes to road network…</span>
+          </div>
+          <div class="ticker">
+            <div class="ticker-label">DISPATCH</div>
+            <div class="ticker-feed" id="tickerFeed"></div>
+          </div>
+          <div class="maplayers">
+            <button class="on" id="layerStreets">Streets</button>
+            <button id="layerSat">Satellite</button>
+          </div>
+          <div
+            class="mapfab fab-recenter"
+            id="fabRecenter"
+            title="Fit all vehicles"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </div>
+          <div class="legend">
+            <div class="li"><i style="background: var(--teal)"></i>Active</div>
+            <div class="li">
+              <i style="background: var(--amber)"></i>Delayed
+            </div>
+            <div class="li">
+              <i style="background: var(--coral)"></i>Maintenance
+            </div>
+          </div>
+        </main>
+
+        <aside class="detail" id="detail">
+          <div class="detail-empty" id="detailEmpty">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path
+                d="M9 20l-5.5-2V4L9 6m0 14l6 2m-6-2V6m6 16l5.5-2V4L15 6m0 14V6m0 0L9 4"
+              />
+            </svg>
+            <p>
+              Select a vehicle on the map or in the fleet list to view live
+              telemetry.
+            </p>
+          </div>
+          <div class="sheet-handle-hit" id="sheetHandleHit">
+            <div class="sheet-handle" id="sheetHandle"></div>
+          </div>
+          <div class="dpanel" id="dpanel"></div>
+        </aside>
+      </div>
+    </div>
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
